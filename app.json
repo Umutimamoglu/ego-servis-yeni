@@ -37,6 +37,19 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "a283b803-02d0-46f2-85da-f52d0222f176"
+      }
+    },
+    "owner": "ego-teknisyen-demo",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/a283b803-02d0-46f2-85da-f52d0222f176"
     }
   }
 }

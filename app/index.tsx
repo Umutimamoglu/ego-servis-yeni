@@ -3,6 +3,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
 import {
     FlatList,
+    Platform,
     StatusBar,
     StyleSheet,
     Text,
@@ -58,7 +59,7 @@ const HomeScreen: React.FC = () => {
 
     return (
         <View style={styles.container}>
-            <StatusBar barStyle="dark-content" backgroundColor="#FFF1F1" />
+            <StatusBar barStyle="light-content" backgroundColor="#DC2626" />
 
             {currentScreen === 'form' ? (
                 <FormScreen
@@ -69,31 +70,33 @@ const HomeScreen: React.FC = () => {
                 <>
                     <View style={styles.header}>
                         <View style={styles.headerTitle}>
-                            <MaterialCommunityIcons name="bus" size={28} color="#B71C1C" />
+                            <View style={styles.logoContainer}>
+                                <Text style={styles.logoText}>EGO</Text>
+                            </View>
                             <Text style={styles.headerText}>Otobüs Bakım Takip</Text>
                         </View>
                         <TouchableOpacity
                             style={styles.addButton}
                             onPress={() => navigateToForm()}
                         >
-                            <MaterialCommunityIcons name="plus" size={20} color="#FFFFFF" />
+                            <MaterialCommunityIcons name="plus" size={20} color="#DC2626" />
                             <Text style={styles.addButtonText}>Yeni</Text>
                         </TouchableOpacity>
                     </View>
 
                     <View style={styles.searchContainer}>
                         <View style={styles.searchBar}>
-                            <MaterialCommunityIcons name="magnify" size={20} color="#9CA3AF" />
+                            <MaterialCommunityIcons name="magnify" size={20} color="#6B7280" />
                             <TextInput
                                 style={styles.searchInput}
                                 placeholder="Plaka, teknisyen veya bakım türü ara..."
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor="#6B7280"
                                 value={searchTerm}
                                 onChangeText={setSearchTerm}
                             />
                         </View>
                         <TouchableOpacity style={styles.filterButton}>
-                            <MaterialCommunityIcons name="filter-variant" size={20} color="#374151" />
+                            <MaterialCommunityIcons name="filter-variant" size={20} color="#DC2626" />
                         </TouchableOpacity>
                     </View>
 
@@ -115,67 +118,93 @@ export default HomeScreen;
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#FFF8F8',
-        marginTop: 50
+        backgroundColor: '#FFF', // ekranın genel arka planı
     },
+
     header: {
+        backgroundColor: '#DC2626',
+        paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 48,
+        paddingHorizontal: 16,
+        paddingBottom: 12,
         flexDirection: 'row',
-        justifyContent: 'space-between',
         alignItems: 'center',
-        paddingHorizontal: 20,
-        paddingVertical: 14,
-        backgroundColor: '#FFF1F1',
-        borderBottomWidth: 1,
-        borderBottomColor: '#E5E7EB',
+        justifyContent: 'space-between',
     },
+
     headerTitle: {
         flexDirection: 'row',
         alignItems: 'center',
     },
-    headerText: {
-        fontSize: 20,
+    logoContainer: {
+        backgroundColor: '#FFFFFF',
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 8,
+        marginRight: 12,
+    },
+    logoText: {
+        fontSize: 18,
         fontWeight: 'bold',
-        marginLeft: 8,
-        color: '#B71C1C',
+        color: '#DC2626',
+        letterSpacing: 1,
+    },
+    headerText: {
+        fontSize: 18,
+        fontWeight: '600',
+        color: '#FFFFFF',
     },
     addButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#B71C1C',
-        paddingHorizontal: 12,
-        paddingVertical: 8,
-        borderRadius: 8,
+        backgroundColor: '#FFFFFF',
+        paddingHorizontal: 14,
+        paddingVertical: 10,
+        borderRadius: 10,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.1,
+        shadowRadius: 2,
+        elevation: 2,
     },
     addButtonText: {
-        color: '#FFFFFF',
-        fontWeight: 'bold',
+        color: '#DC2626',
+        fontWeight: '600',
         marginLeft: 6,
     },
     searchContainer: {
         flexDirection: 'row',
         padding: 16,
-        gap: 8,
+        gap: 12,
         backgroundColor: '#FFFFFF',
+        borderBottomWidth: 1,
+        borderBottomColor: '#E5E7EB',
     },
     searchBar: {
         flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F3F4F6',
-        borderRadius: 8,
-        paddingHorizontal: 12,
+        backgroundColor: '#F1F5F9',
+        borderRadius: 12,
+        paddingHorizontal: 16,
+        paddingVertical: 4,
+        borderWidth: 1,
+        borderColor: '#E2E8F0',
     },
     searchInput: {
         flex: 1,
-        marginLeft: 8,
-        color: '#111827',
+        marginLeft: 10,
+        color: '#1E293B',
+        fontSize: 16,
+        paddingVertical: 12,
     },
     filterButton: {
-        backgroundColor: '#E5E7EB',
-        borderRadius: 8,
-        padding: 12,
+        backgroundColor: '#FEF2F2',
+        borderRadius: 12,
+        padding: 14,
         justifyContent: 'center',
         alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#FECACA',
     },
     listContent: {
         padding: 16,

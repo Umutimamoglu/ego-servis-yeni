@@ -1,4 +1,3 @@
-// src/components/MaintenanceCard.tsx
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React from 'react';
 import {
@@ -21,6 +20,15 @@ const MaintenanceCard: React.FC<MaintenanceCardProps> = ({ record, onPress }) =>
             onPress={onPress}
             activeOpacity={0.7}
         >
+            {/* Arka Plan Otobüs İkonu */}
+            <MaterialCommunityIcons
+                name="bus"
+                size={100}
+                color="#DC2726"
+                style={styles.backgroundIcon}
+            />
+
+
             <View style={styles.content}>
                 <View
                     style={[
@@ -90,11 +98,22 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.05,
         shadowRadius: 2,
         elevation: 2,
+        overflow: 'hidden',
+        position: 'relative',
+    },
+    backgroundIcon: {
+        position: 'absolute',
+        right: 0,
+
+        opacity: 0.08,
+        zIndex: 0,
+        pointerEvents: 'none',
     },
     content: {
         flexDirection: 'row',
         alignItems: 'center',
         padding: 16,
+        zIndex: 1, // ikonun altında kalması için
     },
     iconContainer: {
         width: 48,

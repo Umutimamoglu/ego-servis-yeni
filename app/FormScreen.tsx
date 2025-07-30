@@ -2,12 +2,13 @@ import CheckItem from '@/components/CheckItem';
 import { getAllRecords } from '@/utils/storage';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
+  Animated,
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -60,6 +61,14 @@ const FormScreen: React.FC<FormScreenProps> = ({ onNavigateBack, recordId }) => 
     },
   });
 
+  const scrollY = useRef(new Animated.Value(0)).current;
+
+  const headerOpacity = scrollY.interpolate({
+    inputRange: [0, 100],
+    outputRange: [1, 0.4],
+    extrapolate: 'clamp',
+  });
+
   useEffect(() => {
     const loadRecordForEdit = async () => {
       if (recordId !== null) {
@@ -67,22 +76,21 @@ const FormScreen: React.FC<FormScreenProps> = ({ onNavigateBack, recordId }) => 
         const found = records.find(r => r.id === recordId);
         if (found) {
           const { id, status, ...rest } = found;
-          setFormData({
-            ...formData,
+          setFormData(prev => ({
+            ...prev,
             ...rest,
-          });
+          }));
         }
       }
     };
     loadRecordForEdit();
   }, [recordId]);
 
-
   const handleCheckChange = (
     category: 'checks' | 'postTests',
     item: string,
-    field: 'status' | 'notes',
-    value: boolean | string | null
+    field: 'status' | 'notes' | 'files',
+    value: any
   ) => {
     setFormData(prev => ({
       ...prev,
@@ -104,9 +112,7 @@ const FormScreen: React.FC<FormScreenProps> = ({ onNavigateBack, recordId }) => 
 
       if (recordId !== null) {
         updatedRecords = all.map(r =>
-          r.id === recordId
-            ? { ...r, ...formData }
-            : r
+          r.id === recordId ? { ...r, ...formData } : r
         );
       } else {
         const newRecord: MaintenanceRecord = {
@@ -123,39 +129,45 @@ const FormScreen: React.FC<FormScreenProps> = ({ onNavigateBack, recordId }) => 
         { text: 'Tamam', onPress: onNavigateBack },
       ]);
     } catch (error) {
+      console.error('Kayıt sırasında hata:', error);
       Alert.alert('Hata', 'Kayıt sırasında bir hata oluştu.');
     }
   };
 
   return (
     <View style={styles.container}>
+      <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
+
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity
-            onPress={onNavigateBack}
-            style={styles.backButton}
-          >
+        <Animated.View style={[styles.header, { opacity: headerOpacity }]}>
+          <TouchableOpacity onPress={onNavigateBack} style={styles.backButton}>
             <MaterialCommunityIcons name="arrow-left" size={24} color="#374151" />
           </TouchableOpacity>
           <Text style={styles.headerText}>Bakım/Onarım Formu</Text>
           <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
             <Text style={styles.saveButtonText}>Kaydet</Text>
           </TouchableOpacity>
-        </View>
+        </Animated.View>
 
-        <ScrollView
+        <Animated.ScrollView
           style={styles.content}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          scrollEventThrottle={16}
+          onScroll={Animated.event(
+            [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+            { useNativeDriver: true }
+          )}
         >
-          {/* A. Genel Bilgiler */}
+
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <MaterialCommunityIcons name="file-document" size={20} color="#2563EB" />
+              <View style={styles.sectionIconContainer}>
+                <MaterialCommunityIcons name="file-document" size={22} color="#DC2626" />
+              </View>
               <Text style={styles.sectionTitle}>A. GENEL BİLGİLER</Text>
             </View>
 
@@ -163,8 +175,8 @@ const FormScreen: React.FC<FormScreenProps> = ({ onNavigateBack, recordId }) => 
               <Text style={styles.inputLabel}>Araç Plakası</Text>
               <TextInput
                 style={styles.input}
-                placeholder="34 ABC 123"
-                placeholderTextColor="#9CA3AF"
+                placeholder="06 ABC 1234"
+                placeholderTextColor="#94A3B8"
                 value={formData.plate}
                 onChangeText={text => setFormData({ ...formData, plate: text })}
               />
@@ -173,24 +185,30 @@ const FormScreen: React.FC<FormScreenProps> = ({ onNavigateBack, recordId }) => 
             <View style={styles.inputRow}>
               <View style={[styles.inputGroup, styles.inputGroupHalf]}>
                 <Text style={styles.inputLabel}>Bakım Tarihi</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="GG/AA/YYYY"
-                  placeholderTextColor="#9CA3AF"
-                  value={formData.date}
-                  onChangeText={text => setFormData({ ...formData, date: text })}
-                />
+                <View style={styles.inputWithIcon}>
+                  <MaterialCommunityIcons name="calendar" size={18} color="#64748B" style={styles.inputIcon} />
+                  <TextInput
+                    style={[styles.input, styles.inputWithIconPadding]}
+                    placeholder="18.4.2025"
+                    placeholderTextColor="#94A3B8"
+                    value={formData.date}
+                    onChangeText={text => setFormData({ ...formData, date: text })}
+                  />
+                </View>
               </View>
               <View style={[styles.inputGroup, styles.inputGroupHalf]}>
                 <Text style={styles.inputLabel}>Kilometre</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="125,000"
-                  placeholderTextColor="#9CA3AF"
-                  value={formData.km}
-                  onChangeText={text => setFormData({ ...formData, km: text })}
-                  keyboardType="numeric"
-                />
+                <View style={styles.inputWithIcon}>
+                  <MaterialCommunityIcons name="speedometer" size={18} color="#64748B" style={styles.inputIcon} />
+                  <TextInput
+                    style={[styles.input, styles.inputWithIconPadding]}
+                    placeholder="350000"
+                    placeholderTextColor="#94A3B8"
+                    value={formData.km}
+                    onChangeText={text => setFormData({ ...formData, km: text })}
+                    keyboardType="numeric"
+                  />
+                </View>
               </View>
             </View>
 
@@ -201,50 +219,54 @@ const FormScreen: React.FC<FormScreenProps> = ({ onNavigateBack, recordId }) => 
                   <TouchableOpacity
                     style={[
                       styles.selectButton,
-                      formData.type === 'Periyodik' && styles.selectButtonActive,
+                      formData.type === 'Periyodik' && { backgroundColor: '#DBE9FE' },
                     ]}
                     onPress={() => setFormData({ ...formData, type: 'Periyodik' })}
                   >
                     <Text
-                      style={[
-                        styles.selectButtonText,
-                        formData.type === 'Periyodik' && styles.selectButtonTextActive,
-                      ]}
+                      style={{
+                        fontWeight: '600',
+                        color: formData.type === 'Periyodik' ? '#000000' : '#475569',
+                      }}
                     >
                       Periyodik
                     </Text>
                   </TouchableOpacity>
+
                   <TouchableOpacity
                     style={[
                       styles.selectButton,
-                      formData.type === 'Arıza' && styles.selectButtonActive,
+                      formData.type === 'Arıza' && { backgroundColor: '#FED8AA' },
                     ]}
                     onPress={() => setFormData({ ...formData, type: 'Arıza' })}
                   >
                     <Text
-                      style={[
-                        styles.selectButtonText,
-                        formData.type === 'Arıza' && styles.selectButtonTextActive,
-                      ]}
+                      style={{
+                        fontWeight: '600',
+                        color: formData.type === 'Arıza' ? '#000000' : '#475569',
+                      }}
                     >
                       Arıza
                     </Text>
                   </TouchableOpacity>
                 </View>
               </View>
+
               <View style={[styles.inputGroup, styles.inputGroupHalf]}>
                 <Text style={styles.inputLabel}>Teknisyen Adı</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Ahmet Yılmaz"
-                  placeholderTextColor="#9CA3AF"
-                  value={formData.technician}
-                  onChangeText={text => setFormData({ ...formData, technician: text })}
-                />
+                <View style={styles.inputWithIcon}>
+                  <MaterialCommunityIcons name="account" size={18} color="#64748B" style={styles.inputIcon} />
+                  <TextInput
+                    style={[styles.input, styles.inputWithIconPadding]}
+                    placeholder="Ahmet Yılmaz"
+                    placeholderTextColor="#94A3B8"
+                    value={formData.technician}
+                    onChangeText={text => setFormData({ ...formData, technician: text })}
+                  />
+                </View>
               </View>
             </View>
           </View>
-
 
           {/* B. Bakım Öncesi Kontroller */}
           <View style={styles.section}>
@@ -446,7 +468,7 @@ const FormScreen: React.FC<FormScreenProps> = ({ onNavigateBack, recordId }) => 
               </TouchableOpacity>
             </View>
           </View>
-        </ScrollView>
+        </Animated.ScrollView>
       </KeyboardAvoidingView>
     </View>
   );
@@ -459,66 +481,80 @@ export default FormScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#F8FAFC',
+
   },
   flex: {
     flex: 1,
   },
   header: {
-    backgroundColor: '#FFFFFF',
+
+    backgroundColor: '#DC2626',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    paddingTop: Platform.OS === 'ios' ? 48 : StatusBar.currentHeight,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 4,
   },
   backButton: {
-    padding: 4,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    padding: 8,
+    borderRadius: 10,
+  },
+  headerTitleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+    marginHorizontal: 16,
+  },
+  logoContainer: {
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    marginRight: 10,
+  },
+  logoText: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#DC2626',
+    letterSpacing: 1,
   },
   headerText: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '600',
-    color: '#111827',
+    color: '#FFFFFF',
   },
   saveButton: {
-    backgroundColor: '#10B981',
-    paddingHorizontal: 20,
+    backgroundColor: 'rgba(255,255,255,0.95)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: 10,
+    gap: 6,
+
   },
   saveButtonText: {
-    color: '#FFFFFF',
+    color: '#DC2626',
     fontWeight: '600',
+    fontSize: 14,
   },
   content: {
     flex: 1,
   },
-  section: {
-    backgroundColor: '#FFFFFF',
-    margin: 16,
-    marginBottom: 0,
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
+
   lastSection: {
     marginBottom: 16,
   },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 16,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#111827',
-    marginBottom: 16,
-  },
+
   subSection: {
     marginBottom: 20,
   },
@@ -528,58 +564,33 @@ const styles = StyleSheet.create({
     color: '#374151',
     marginBottom: 12,
   },
-  inputGroup: {
-    marginBottom: 16,
-  },
-  inputGroupHalf: {
-    flex: 1,
-  },
-  inputRow: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  inputLabel: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: '#6B7280',
-    marginBottom: 6,
-  },
-  input: {
-    backgroundColor: '#F9FAFB',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    color: '#111827',
-  },
+
   textArea: {
     height: 120,
     textAlignVertical: 'top',
   },
-  selectContainer: {
-    flexDirection: 'row',
-    gap: 8,
-  },
+
   selectButton: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E2E8F0',
     alignItems: 'center',
+    backgroundColor: '#F8FAFC',
   },
   selectButtonActive: {
-    backgroundColor: '#2563EB',
-    borderColor: '#2563EB',
+    backgroundColor: '#DC2626',
+    borderColor: '#B91C1C',
   },
   selectButtonText: {
     fontSize: 14,
-    color: '#6B7280',
+    color: '#64748B',
+    fontWeight: '500',
   },
   selectButtonTextActive: {
     color: '#FFFFFF',
+    fontWeight: '600',
   },
   signatureRow: {
     flexDirection: 'row',
@@ -588,23 +599,107 @@ const styles = StyleSheet.create({
   signatureBox: {
     flex: 1,
     borderWidth: 2,
-    borderColor: '#E5E7EB',
+    borderColor: '#E2E8F0',
     borderStyle: 'dashed',
-    borderRadius: 8,
+    borderRadius: 12,
     padding: 20,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 120,
+    backgroundColor: '#F8FAFC',
   },
   signatureLabel: {
     fontSize: 12,
-    fontWeight: '500',
+    fontWeight: '600',
     color: '#374151',
     marginTop: 8,
   },
   signatureHint: {
     fontSize: 10,
-    color: '#9CA3AF',
+    color: '#94A3B8',
     marginTop: 4,
   },
+  section: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 4,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 24,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
+  },
+  sectionIconContainer: {
+    backgroundColor: '#FEF2F2',
+    padding: 8,
+    borderRadius: 10,
+    marginRight: 12,
+    borderWidth: 1,
+    borderColor: '#FECACA',
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#0F172A',
+    letterSpacing: 0.5,
+  },
+  inputGroup: {
+    marginBottom: 20,
+  },
+  inputGroupHalf: {
+    flex: 1,
+  },
+  inputRow: {
+    flexDirection: 'row',
+    gap: 16,
+  },
+  inputLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#374151',
+    marginBottom: 8,
+  },
+  input: {
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 12,
+    padding: 16,
+    fontSize: 16,
+    color: '#0F172A',
+    fontWeight: '500',
+  },
+  inputWithIcon: {
+    position: 'relative',
+    justifyContent: 'center',
+  },
+  inputIcon: {
+    position: 'absolute',
+    left: 16,
+    zIndex: 1,
+  },
+  inputWithIconPadding: {
+    paddingLeft: 48,
+  },
+  selectContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#F1F5F9',
+    borderRadius: 12,
+    padding: 4,
+    gap: 4,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+
 });

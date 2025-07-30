@@ -34,7 +34,7 @@ export default function RootLayout() {
     if (fontsLoaded) {
       loadAssets();
     }
-  }, [fontsLoaded]);
+  }, [fontsLoaded, loadAssets]);
 
   // Custom splash 2.5 saniye boyunca gösterilsin
   useEffect(() => {
