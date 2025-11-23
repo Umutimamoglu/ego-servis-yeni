@@ -16,7 +16,7 @@ const CustomSplash = () => {
                 aaaaaa
             </Text>
             <Text>
-                aaaaaaa
+                pelin branchindeyiz beyletr
             </Text>
         </View>
     );
