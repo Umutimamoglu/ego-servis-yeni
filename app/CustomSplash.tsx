@@ -1,6 +1,5 @@
 // app/CustomSplash.tsx
-import React from 'react';
-import { View, Image, StyleSheet, Dimensions } from 'react-native';
+import { Dimensions, Image, StyleSheet, View } from 'react-native';
 
 const { width, height } = Dimensions.get('window');
 
@@ -12,6 +11,10 @@ const CustomSplash = () => {
                 style={styles.image}
                 resizeMode="contain"
             />
+
+            <Text>
+                jklasnjklsjklnasjknasjnksa
+            </Text>
         </View>
     );
 };
