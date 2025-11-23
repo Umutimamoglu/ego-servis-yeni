@@ -13,10 +13,10 @@ const CustomSplash = () => {
             />
 
             <Text>
-                jklasnjklsjklnasjknasjnksa
+                aaaaaa
             </Text>
             <Text>
-                jklasnjklsjklnasjknasjnksa2
+                aaaaaaa
             </Text>
         </View>
     );
