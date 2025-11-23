@@ -13,7 +13,7 @@ const CustomSplash = () => {
             />
 
             <Text>
-                aaaaaa
+                umut branchi hiç gzel değil 
             </Text>
             <Text>
                 pelin branchindeyiz beyletr
